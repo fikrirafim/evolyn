@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "181675995757",
+    "project_id": "evolyn-85302",
+    "storage_bucket": "evolyn-85302.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:181675995757:android:e2e5a3f00a7f714e804564",
+        "android_client_info": {
+          "package_name": "com.evolyn.evolyn"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMQOVLptDX0BN9irsglN81mOoQ9Ka36uA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

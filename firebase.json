@@ -1,0 +1,57 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "evolyn-85302",
+          "appId": "1:181675995757:android:e2e5a3f00a7f714e804564",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "evolyn-85302",
+          "configurations": {
+            "android": "1:181675995757:android:e2e5a3f00a7f714e804564",
+            "ios": "1:181675995757:ios:235e046500623c1f804564",
+            "macos": "1:181675995757:ios:235e046500623c1f804564",
+            "web": "1:181675995757:web:8c2164ccada8e37c804564",
+            "windows": "1:181675995757:web:944d29bf083b0617804564"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "emulators": {
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
+    "functions": {
+      "host": "127.0.0.1",
+      "port": 5001
+    },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8080
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    }
+  }
+}
