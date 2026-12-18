@@ -1,3 +1,4 @@
+
 import 'package:cloud_functions/cloud_functions.dart';
 
 class CloudFunctionsService {
@@ -29,10 +30,20 @@ class CloudFunctionsService {
     return Map<String, dynamic>.from(result.data);
   }
 
+  // Menyelesaikan aktivitas dan memberikan EXP.
   Future<Map<String, dynamic>> completeActivity(String occurrenceId) async {
     final callable = _functions.httpsCallable('completeActivity');
 
     final result = await callable.call({'occurrenceId': occurrenceId});
+
+    return Map<String, dynamic>.from(result.data);
+  }
+
+  // Mengevaluasi Discipline Score dan Rank pengguna.
+  Future<Map<String, dynamic>> evaluateUserDiscipline() async {
+    final callable = _functions.httpsCallable('evaluateUserDiscipline');
+
+    final result = await callable.call();
 
     return Map<String, dynamic>.from(result.data);
   }

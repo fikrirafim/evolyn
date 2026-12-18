@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../../../core/services/cloud_functions_services.dart';
 
+import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../../activities/presentation/providers/activity_providers.dart';
 
 import '../providers/dashboard_providers.dart';
@@ -22,15 +24,74 @@ String _getTodayDateKey() {
   return '$year-$month-$day';
 }
 
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   final VoidCallback? onProfileTap;
-
   final VoidCallback? onActivityTap;
 
-  const HomePage({super.key, this.onProfileTap, this.onActivityTap});
+  const HomePage({
+    super.key,
+    this.onProfileTap,
+    this.onActivityTap,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  bool _isEvaluating = false;
+
+  Future<void> _evaluateDiscipline() async {
+    if (_isEvaluating) return;
+
+    setState(() {
+      _isEvaluating = true;
+    });
+
+    try {
+      final service = CloudFunctionsService();
+
+      final result = await service.evaluateUserDiscipline();
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Discipline Evaluation Result'),
+            content: SingleChildScrollView(
+              child: SelectableText(result.toString()),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengevaluasi Discipline Score: $error'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isEvaluating = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
     final progressionAsync = ref.watch(progressionProvider);
     final activityOccurrencesAsync = ref.watch(activityOccurrencesProvider);
@@ -47,7 +108,7 @@ class HomePage extends ConsumerWidget {
           children: [
             WelcomeHeader(
               displayName: user?.displayName ?? 'Player',
-              onProfileTap: onProfileTap ?? () {},
+              onProfileTap: widget.onProfileTap ?? () {},
             ),
 
             const SizedBox(height: 20),
@@ -76,10 +137,36 @@ class HomePage extends ConsumerWidget {
                   ],
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(
+                child: CircularProgressIndicator(),
+              ),
               error: (error, stackTrace) => Text(
                 'Gagal memuat progression: $error',
                 style: const TextStyle(color: Colors.redAccent),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Tombol sementara untuk pengujian Discipline Score.
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _isEvaluating ? null : _evaluateDiscipline,
+                icon: _isEvaluating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Icon(Icons.analytics_outlined),
+                label: Text(
+                  _isEvaluating
+                      ? 'Evaluating...'
+                      : 'Test Evaluate Discipline Score',
+                ),
               ),
             ),
 
@@ -90,7 +177,10 @@ class HomePage extends ConsumerWidget {
                 final todayKey = _getTodayDateKey();
 
                 final todayOccurrences = occurrences
-                    .where((occurrence) => occurrence.scheduledDate == todayKey)
+                    .where(
+                      (occurrence) =>
+                          occurrence.scheduledDate == todayKey,
+                    )
                     .toList();
 
                 final completedCount = todayOccurrences
@@ -109,7 +199,7 @@ class HomePage extends ConsumerWidget {
 
                     UpcomingActivities(
                       occurrences: occurrences,
-                      onSeeAll: onActivityTap,
+                      onSeeAll: widget.onActivityTap,
                     ),
                   ],
                 );

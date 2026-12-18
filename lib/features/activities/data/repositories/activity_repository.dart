@@ -63,14 +63,29 @@ class ActivityRepository {
   }
 
   // Mengubah Activity
+
+  // Mengubah Activity
   Future<void> updateActivity({
     required String activityId,
     required Map<String, dynamic> data,
   }) async {
-    await _activitiesRef.doc(activityId).update({
+    final updateData = <String, dynamic>{
       ...data,
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    };
+
+    // Mengelola waktu deaktivasi.
+    if (data.containsKey('isActive')) {
+      if (data['isActive'] == true) {
+        // Activity diaktifkan kembali.
+        updateData['deactivatedAt'] = FieldValue.delete();
+      } else if (data['isActive'] == false) {
+        // Activity dinonaktifkan.
+        updateData['deactivatedAt'] = FieldValue.serverTimestamp();
+      }
+    }
+
+    await _activitiesRef.doc(activityId).update(updateData);
   }
 
   // Menonaktifkan Activity
